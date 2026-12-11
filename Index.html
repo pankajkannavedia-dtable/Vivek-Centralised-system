@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control Center</title>  <style>
+    :root {
+      --primary: #00A8E1;
+      --primary-dark: #0073B1;
+      --primary-darker: #005580;
+      --primary-lighter: #E8F7FC;
+      --accent: #F08804;
+      --accent-dark: #C45500;
+      --success: #007600;
+      --danger: #B12704;
+      --bg: #F2F2F2;
+      --surface: #FFFFFF;
+      --surface2: #F8F8F8;
+      --text: #0F1111;
+      --dim: #565959;
+      --line: #D5D9D9;
+      --line-soft: #E8E8E8;
+      --topbar-bg: #131921;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, .10);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, .14);
+      --top-h: 64px;
+      --fb: 'Inter', 'Segoe UI', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      font-family: var(--fb);
+      font-size: 15px;
+      color: var(--text);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: var(--top-h);
+      background: var(--topbar-bg);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      position: relative
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0
+    }
+
+    .brand img {
+      height: 40px;
+      width: auto;
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 8px;
+      display: block
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 32px;
+      background: rgba(255, 255, 255, .22)
+    }
+
+    .brand-text .b1 {
+      font-size: .62rem;
+      letter-spacing: .8px;
+      opacity: .8;
+      text-transform: uppercase;
+      font-weight: 600
+    }
+
+    .brand-text .b2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: .4px;
+      margin-top: 3px;
+      white-space: nowrap
+    }
+
+    .spacer {
+      flex: 1
+    }
+
+    .tb-btn {
+      background: rgba(255, 255, 255, .14);
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      transition: .15s
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, .26)
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, .12);
+      padding: 6px 12px 6px 6px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, .16)
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0
+    }
+
+    .user-chip .un {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap
+    }
+
+    .user-chip .ur {
+      font-size: 10.5px;
+      opacity: .75;
+      letter-spacing: .4px;
+      text-transform: uppercase
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 40px
+    }
+
+    .hero {
+      margin-bottom: 20px
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-darker);
+      letter-spacing: .2px
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--dim);
+      margin-top: 5px
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      -webkit-overflow-scrolling: touch
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      white-space: nowrap;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      color: var(--dim);
+      transition: .15s
+    }
+
+    .tab:hover {
+      border-color: var(--primary);
+      color: var(--primary)
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-color: transparent
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--line-soft);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      transition: .18s;
+      position: relative;
+      overflow: hidden;
+      width: 100%
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--c, #00A8E1)
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--line)
+    }
+
+    .card:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+      background: var(--primary-lighter)
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-darker);
+      line-height: 1.25
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--dim);
+      line-height: 1.45;
+      margin-top: 3px
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line-soft);
+      margin-top: auto
+    }
+
+    .pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 12px
+    }
+
+    .pill.admin {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff
+    }
+
+    .pill.role {
+      background: var(--primary-lighter);
+      color: var(--primary-darker)
+    }
+
+    .pill.warn {
+      background: #FFF5F0;
+      color: var(--danger);
+      border: 1px solid #F08804
+    }
+
+    .card-go {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    /* STATES */
+    .state {
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 60px 24px;
+      text-align: center;
+      box-shadow: var(--shadow)
+    }
+
+    .state .ic {
+      font-size: 46px;
+      opacity: .55;
+      margin-bottom: 12px
+    }
+
+    .state h2 {
+      font-size: 20px;
+      color: var(--primary-darker);
+      margin-bottom: 8px;
+      font-weight: 700
+    }
+
+    .state p {
+      font-size: 14px;
+      color: var(--dim);
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.55
+    }
+
+    .state.err {
+      border: 1.5px solid var(--danger);
+      background: #FFF5F0
+    }
+
+    .state.err h2 {
+      color: var(--danger)
+    }
+
+    /* VIEWER */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: none;
+      flex-direction: column
+    }
+
+    .viewer.open {
+      display: flex
+    }
+
+    .vbar {
+      height: 52px;
+      background: var(--topbar-bg);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-md)
+    }
+
+    .vbar .back {
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .16);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .vbar .back:hover {
+      background: rgba(255, 255, 255, .28)
+    }
+
+    .vbar .vt {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .vbar .vi {
+      font-size: 18px
+    }
+
+    .viewer iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff
+    }
+
+    .vload {
+      position: absolute;
+      inset: 52px 0 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      z-index: 5
+    }
+
+    .vload.hide {
+      display: none
+    }
+
+    /* MISC */
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid var(--line);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .7s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, .75);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center
+    }
+
+    .loader.show {
+      display: flex
+    }
+
+    .toasts {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .toast {
+      background: #1f2937;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 7px;
+      font-size: 14px;
+      box-shadow: var(--shadow-md);
+      min-width: 210px;
+      animation: sl .2s ease-out
+    }
+
+    .toast.success {
+      background: var(--success)
+    }
+
+    .toast.error {
+      background: var(--danger)
+    }
+
+    @keyframes sl {
+      from {
+        transform: translateX(18px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c3ced4;
+      border-radius: 5px;
+      border: 2px solid var(--bg)
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      :root {
+        --top-h: 56px
+      }
+
+      .topbar {
+        padding: 0 12px;
+        gap: 9px
+      }
+
+      .brand img {
+        height: 34px
+      }
+
+      .brand-text .b1,
+      .brand-divider {
+        display: none
+      }
+
+      .brand-text .b2 {
+        font-size: 1rem;
+        margin-top: 0
+      }
+
+      .user-chip .un,
+      .user-chip .ur {
+        display: none
+      }
+
+      .user-chip {
+        padding: 5px;
+        border-radius: 50%
+      }
+
+      .tb-btn span.lbl {
+        display: none
+      }
+
+      .main {
+        padding: 14px 12px 32px
+      }
+
+      .hero h1 {
+        font-size: 19px
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+        gap: 11px
+      }
+
+      .card {
+        padding: 15px
+      }
+
+      .state {
+        padding: 44px 16px
+      }
+    }
+
+    @media(max-width:480px) {
+      .card-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px
+      }
+
+      .card-title {
+        font-size: 15px
+      }
+
+      .vbar .vt {
+        font-size: 13.5px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" alt="Logo"
+         onerror="this.style.display='none'"/>
+      <div class="brand-divider"></div>
+      <div class="brand-text">
+        <div class="b1">Vivek Industries — Peerless Packaging</div>
+        <div class="b2">Control Center</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="tb-btn" id="adminBtn" onclick="openAdmin()" style="display:none">⚙ <span class="lbl">Admin</span></button>
+    <button class="tb-btn" onclick="doRefresh()">↻ <span class="lbl">Refresh</span></button>
+    <div class="user-chip" id="userChip">
+      <div class="avatar" id="uAvatar">…</div>
+      <div>
+        <div class="un" id="uName">Loading…</div>
+        <div class="ur" id="uRole">—</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+    <div class="hero">
+      <h1 id="greet">Welcome</h1>
+      <p id="greetSub">Loading your systems…</p>
+    </div>
+    <div class="tabs" id="tabs" hidden></div>
+    <div class="cards" id="cards"></div>
+    <div id="stateZone"></div>
+  </main>
+
+  <div class="viewer" id="viewer">
+    <div class="vbar">
+      <button class="back" onclick="closeViewer()">‹ <span>Dashboard</span></button>
+      <span class="vi" id="vIcon"></span>
+      <span class="vt" id="vTitle">—</span>
+      <div class="spacer"></div>
+      <button class="tb-btn" onclick="reloadFrame()">↻</button>
+      <button class="tb-btn" onclick="popOut()">↗</button>
+    </div>
+    <div class="vload" id="vLoad">
+      <div class="spinner"></div>
+    </div>
+    <iframe id="vFrame" src="about:blank" title="System"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    const HUB = { user:null, systems:[], categories:[], filter:'ALL', current:null };
+
+    document.addEventListener('DOMContentLoaded', boot);
+
+    function boot(){
+      showLoader(true);
+      if (typeof google === 'undefined' || !google.script){
+        showLoader(false);
+        renderState('err','🔌','Preview mode','Deploy as a web app and open the /exec URL to load real data.');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(onBoot)
+        .withFailureHandler(e => { showLoader(false); renderState('err','⚠️','Could not load', e.message); })
+        .getHubBootstrap();
+    }
+
+    function doRefresh(){
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(d => { onBoot(d); toast('Refreshed','success'); })
+        .withFailureHandler(e => { showLoader(false); toast('Refresh failed: '+e.message,'error'); })
+        .refreshHub();
+    }
+
+    function onBoot(d){
+      showLoader(false);
+      HUB.user = d.user || {};
+      HUB.systems = d.systems || [];
+      HUB.categories = d.categories || [];
+
+      const nm = HUB.user.fullName || HUB.user.email || 'User';
+      document.getElementById('uName').textContent = nm;
+      document.getElementById('uRole').textContent = HUB.user.isSuperAdmin ? 'Super Admin' : (HUB.user.designation || 'User');
+      document.getElementById('uAvatar').textContent = initials(nm);
+      document.getElementById('userChip').title = HUB.user.email || '';
+      document.getElementById('greet').textContent = greeting() + ', ' + nm.split(' ')[0] + '.';
+      document.getElementById('adminBtn').style.display = HUB.user.isSuperAdmin ? '' : 'none';
+
+      if (d.error){
+        document.getElementById('greetSub').textContent = '';
+        document.getElementById('tabs').hidden = true;
+        document.getElementById('cards').innerHTML = '';
+        renderState('err','🔒','Access denied', d.error);
+        return;
+      }
+      if (!HUB.systems.length){
+        document.getElementById('greetSub').textContent = '';
+        document.getElementById('tabs').hidden = true;
+        document.getElementById('cards').innerHTML = '';
+        renderState('','📭','No systems assigned','You do not have access to any system yet. Contact your administrator to get access.');
+        return;
+      }
+      document.getElementById('greetSub').textContent =
+        HUB.systems.length + ' system' + (HUB.systems.length>1?'s':'') + ' available to you.';
+      document.getElementById('stateZone').innerHTML = '';
+      renderTabs();
+      renderCards();
+    }
+
+    function renderTabs(){
+      const el = document.getElementById('tabs');
+      if (HUB.categories.length < 2){ el.hidden = true; return; }
+      el.hidden = false;
+      const list = ['ALL'].concat(HUB.categories);
+      el.innerHTML = list.map(c =>
+        `<button class="tab ${HUB.filter===c?'active':''}" onclick="setFilter('${esc(c)}')">${esc(c==='ALL'?'All Systems':c)}</button>`
+      ).join('');
+    }
+
+    function setFilter(c){ HUB.filter = c; renderTabs(); renderCards(); }
+
+    function renderCards(){
+      const list = HUB.systems.filter(s => HUB.filter==='ALL' || s.category===HUB.filter);
+      document.getElementById('cards').innerHTML = list.map(s => {
+        const maint = s.status === 'MAINTENANCE';
+        const noUrl = !s.url;
+        const dis   = maint || noUrl;
+        const pill  = maint
+          ? `<span class="pill warn">Maintenance</span>`
+          : (s.isAdmin ? `<span class="pill admin">Admin</span>`
+                      : `<span class="pill role">${esc(s.roleName || s.roleCode)}</span>`);
+        const go = noUrl ? `<span class="card-go" style="color:var(--danger)">URL not set</span>`
+                        : `<span class="card-go">${s.openMode==='NEW_TAB'?'Open in new tab ↗':'Open →'}</span>`;
+        return `<button class="card" style="--c:${esc(s.color)}" ${dis?'disabled':''}
+                  onclick="launch('${esc(s.systemId)}')">
+          <div class="card-top">
+            <div class="card-icon" style="background:${esc(s.color)}1A">${esc(s.icon)}</div>
+            <div>
+              <div class="card-title">${esc(s.name)}</div>
+              <div class="card-desc">${esc(maint && s.maintenanceMsg ? s.maintenanceMsg : s.description)}</div>
+            </div>
+          </div>
+          <div class="card-foot">${pill}${go}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function renderState(cls,ic,h,p){
+      document.getElementById('stateZone').innerHTML =
+        `<div class="state ${cls}"><div class="ic">${ic}</div><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`;
+    }
+
+    function launch(systemId){
+      const sys = HUB.systems.find(s => s.systemId === systemId);
+      if (!sys || !sys.url) return;
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoader(false);
+          if (!res || !res.ok){ toast(res && res.error ? res.error : 'Access denied','error'); return; }
+          const sep = sys.url.indexOf('?') > -1 ? '&' : '?';
+          const ssoUrl = sys.url + sep + 'sso=' + encodeURIComponent(res.ssoToken || '');
+          if (sys.openMode === 'NEW_TAB'){ window.open(ssoUrl,'_blank','noopener'); return; }
+          openViewer(Object.assign({}, sys, { url: ssoUrl }));
+        })
+        .withFailureHandler(e => { showLoader(false); toast('Error: '+e.message,'error'); })
+        .openSystem(systemId);
+    }
+
+    function openViewer(sys){
+      HUB.current = sys;
+      document.getElementById('vIcon').textContent  = sys.icon;
+      document.getElementById('vTitle').textContent = sys.name;
+      document.getElementById('vLoad').classList.remove('hide');
+      const f = document.getElementById('vFrame');
+      f.onload = () => document.getElementById('vLoad').classList.add('hide');
+      f.src = sys.url;
+      document.getElementById('viewer').classList.add('open');
+      history.pushState({ view: sys.systemId }, '', '');
+    }
+
+    function closeViewer(){
+      document.getElementById('viewer').classList.remove('open');
+      document.getElementById('vFrame').src = 'about:blank';
+      HUB.current = null;
+    }
+    function reloadFrame(){
+      if (!HUB.current) return;
+      document.getElementById('vLoad').classList.remove('hide');
+      document.getElementById('vFrame').src = HUB.current.url;
+    }
+    function popOut(){ if (HUB.current) window.open(HUB.current.url,'_blank','noopener'); }
+
+    window.addEventListener('popstate', () => {
+      if (document.getElementById('viewer').classList.contains('open')) closeViewer();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('viewer').classList.contains('open')) closeViewer();
+    });
+
+    function greeting(){ const h=new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; }
+    function initials(n){ return String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+    function esc(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function showLoader(b){ document.getElementById('loader').classList.toggle('show',b); }
+    function toast(m,k){ const e=document.createElement('div'); e.className='toast '+(k||''); e.textContent=m;
+      document.getElementById('toasts').appendChild(e);
+      setTimeout(()=>{e.style.opacity='0';setTimeout(()=>e.remove(),200);},2800); 
+    }
+  </script>
+  <?!= include('Admin'); ?>
+</body>
+
+</html>

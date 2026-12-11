@@ -1,0 +1,624 @@
+<!-- ============================================================
+     ADMIN CONSOLE — Admin.html  (included into Index.html)
+     Uses globals from Index: esc(), toast(), showLoader(), doRefresh()
+============================================================= -->
+<style>
+  .adm { position: fixed; inset: 0; background: var(--bg); z-index: 300; display: none; flex-direction: column }
+  .adm.open { display: flex }
+  .adm-bar { height: 52px; background: var(--topbar-bg); color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; flex-shrink: 0; box-shadow: var(--shadow-md) }
+  .adm-bar .back { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16); padding: 7px 13px; border-radius: 7px; font-size: 13px; font-weight: 700 }
+  .adm-bar .back:hover { background: rgba(255,255,255,.28) }
+  .adm-bar .t { font-size: 15px; font-weight: 700 }
+  .adm-tabs { display: flex; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; flex-shrink: 0 }
+  .adm-tab { padding: 13px 14px 11px; font-size: 13.5px; font-weight: 700; color: var(--dim); border-bottom: 3px solid transparent; white-space: nowrap }
+  .adm-tab:hover { color: var(--primary-dark) }
+  .adm-tab.active { color: var(--primary-darker); border-bottom-color: var(--primary) }
+  .adm-tab .n { font-size: 11px; background: var(--surface2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 1px 7px; margin-left: 6px; color: var(--dim) }
+  .adm-body { flex: 1; overflow-y: auto; padding: 18px 20px 40px }
+
+  .adm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px }
+  .adm-tools .grow { flex: 1 }
+  .adm-in, .adm-sel { height: 36px; border: 1.5px solid var(--line); border-radius: 7px; padding: 0 10px; font: inherit; font-size: 13.5px; background: #fff; color: var(--text); min-width: 0 }
+  .adm-in:focus, .adm-sel:focus, .adm-ta:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-lighter) }
+  .adm-in.search { width: 260px }
+  .adm-ta { border: 1.5px solid var(--line); border-radius: 7px; padding: 8px 10px; font: inherit; font-size: 13.5px; width: 100%; min-height: 64px; resize: vertical }
+
+  .adm-btn { height: 36px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--text); white-space: nowrap }
+  .adm-btn:hover { border-color: var(--primary); color: var(--primary-dark) }
+  .adm-btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border-color: transparent }
+  .adm-btn.primary:hover { color: #fff; filter: brightness(1.06) }
+  .adm-btn.danger { color: var(--danger); border-color: #f1c7bb }
+  .adm-btn.danger:hover { background: #FFF5F0; border-color: var(--danger) }
+  .adm-btn.sm { height: 28px; padding: 0 9px; font-size: 12px }
+  .adm-btn:disabled { opacity: .5; cursor: not-allowed }
+
+  .adm-wrap { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto }
+  .adm-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px }
+  .adm-tbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--dim); background: var(--surface2); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0 }
+  .adm-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: middle }
+  .adm-tbl tr:last-child td { border-bottom: none }
+  .adm-tbl tr:hover td { background: #FAFCFD }
+  .adm-tbl .mut { color: var(--dim); font-size: 12.5px }
+  .adm-tbl .nm { font-weight: 700; color: var(--primary-darker) }
+  .adm-tbl .act { white-space: nowrap; text-align: right }
+  .adm-tbl .act .adm-btn { margin-left: 4px }
+  .adm-tbl td.c, .adm-tbl th.c { text-align: center }
+  .adm-empty { padding: 40px 16px; text-align: center; color: var(--dim) }
+
+  .adm-chip { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: var(--primary-lighter); color: var(--primary-darker); margin: 2px 4px 2px 0; white-space: nowrap }
+  .adm-chip.off { background: #f1f1f1; color: #888; text-decoration: line-through }
+  .adm-st { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 10px; white-space: nowrap }
+  .adm-st.ACTIVE { background: #E6F4E6; color: var(--success) }
+  .adm-st.INACTIVE, .adm-st.HIDDEN { background: #eee; color: #666 }
+  .adm-st.SUSPENDED, .adm-st.MAINTENANCE { background: #FFF5F0; color: var(--danger) }
+  .adm-sa { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; margin-left: 6px }
+
+  /* modal */
+  .adm-modal { position: fixed; inset: 0; background: rgba(15,17,17,.45); z-index: 400; display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto }
+  .adm-modal.open { display: flex }
+  .adm-dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 760px; box-shadow: var(--shadow-md); display: flex; flex-direction: column }
+  .adm-mh { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line-soft) }
+  .adm-mh h3 { font-size: 17px; color: var(--primary-darker) }
+  .adm-mh button { font-size: 18px; color: var(--dim); padding: 4px 8px }
+  .adm-mb { padding: 18px 20px }
+  .adm-mf { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line-soft); background: var(--surface2); border-radius: 0 0 12px 12px }
+  .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px }
+  .adm-f { display: flex; flex-direction: column; gap: 5px }
+  .adm-f.full { grid-column: 1 / -1 }
+  .adm-f label { font-size: 12.5px; font-weight: 700; color: var(--dim) }
+  .adm-f label .req { color: var(--danger) }
+  .adm-f .adm-in, .adm-f .adm-sel { width: 100% }
+  .adm-chk { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; height: 36px }
+  .adm-chk input { width: 17px; height: 17px; accent-color: var(--primary-dark) }
+  .adm-sec { font-size: 14px; font-weight: 800; color: var(--primary-darker); margin: 20px 0 10px; padding-top: 16px; border-top: 1px solid var(--line-soft) }
+  .adm-hint { font-size: 12px; color: var(--dim); line-height: 1.45 }
+  .adm-pw { display: flex; gap: 6px }
+  .adm-pw .adm-in { flex: 1 }
+
+  .adm-acc td { padding: 8px 10px }
+  .adm-acc .adm-sel, .adm-acc .adm-in { height: 32px; font-size: 13px; width: 100% }
+  .adm-acc tr.none td:not(:first-child) { opacity: .45 }
+
+  .adm-perm td { padding: 6px 8px }
+  .adm-perm .adm-in, .adm-perm .adm-sel { height: 32px; font-size: 13px; width: 100% }
+  .adm-perm .tri { min-width: 96px }
+  .adm-perm .tri.Y { border-color: #9fd39f; background: #F2FAF2 }
+  .adm-perm .tri.N { border-color: #f1c7bb; background: #FFF5F0 }
+  .adm-dirty { font-size: 12.5px; font-weight: 700; color: var(--accent-dark) }
+
+  @media(max-width:768px) {
+    .adm-body { padding: 12px 10px 32px }
+    .adm-in.search { width: 100% }
+    .adm-tools > * { flex: 1 1 auto }
+    .adm-grid { grid-template-columns: 1fr }
+    .adm-modal { padding: 0 }
+    .adm-dialog { border-radius: 0; min-height: 100% }
+    .adm-mf { border-radius: 0; position: sticky; bottom: 0 }
+  }
+</style>
+
+<div class="adm" id="adm">
+  <div class="adm-bar">
+    <button class="back" onclick="closeAdmin()">‹ Dashboard</button>
+    <span class="t">⚙ Admin Console</span>
+    <div class="spacer"></div>
+    <button class="tb-btn" onclick="admReload()">↻ <span class="lbl">Reload</span></button>
+  </div>
+  <div class="adm-tabs" id="admTabs"></div>
+  <div class="adm-body" id="admBody"></div>
+</div>
+
+<div class="adm-modal" id="admModal">
+  <div class="adm-dialog">
+    <div class="adm-mh"><h3 id="admMTitle">—</h3><button onclick="admCloseModal()">✕</button></div>
+    <div class="adm-mb" id="admMBody"></div>
+    <div class="adm-mf">
+      <button class="adm-btn" onclick="admCloseModal()">Cancel</button>
+      <button class="adm-btn primary" id="admMSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADM = {
+    data: null, tab: 'emp', hubDirty: false,
+    f: { q: '', status: '', dept: '', sys: '', roleSys: '' },
+    perm: { sys: '', rows: [], dirty: false },
+    logs: { q: '', sys: '', result: '', limit: 300, rows: [], total: 0 }
+  };
+  const ADM_TABS = [
+    { id: 'emp',  label: 'Employees',    count: d => d.users.length },
+    { id: 'sys',  label: 'Systems',      count: d => d.systems.length },
+    { id: 'role', label: 'Roles',        count: d => d.roles.length },
+    { id: 'log',  label: 'Activity Log', count: null }
+  ];
+
+  // ─── core ──────────────────────────────────────────────────────────────
+  function aS(v) { return String(v == null ? '' : v).trim(); }
+  function aU(v) { return aS(v).toUpperCase(); }
+  function aB(v) { return v === true || ['true','yes','1','y'].indexOf(aS(v).toLowerCase()) > -1; }
+  function aV(id) { const e = document.getElementById(id); return e ? e.value : ''; }
+  function aC(id) { const e = document.getElementById(id); return !!(e && e.checked); }
+
+  function admCall(fn, args, ok, msg) {
+    showLoader(true);
+    const r = google.script.run
+      .withSuccessHandler(res => { showLoader(false); if (ok) ok(res); if (msg) toast(msg, 'success'); })
+      .withFailureHandler(e => { showLoader(false); toast(e.message || String(e), 'error'); });
+    r[fn].apply(r, args || []);
+  }
+
+  function openAdmin() {
+    document.getElementById('adm').classList.add('open');
+    if (!ADM.data) admReload(); else admRender();
+  }
+  function closeAdmin() {
+    if (!admConfirmDiscard()) return;
+    document.getElementById('adm').classList.remove('open');
+    if (ADM.hubDirty) { ADM.hubDirty = false; doRefresh(); }
+  }
+  function admReload() {
+    if (!admConfirmDiscard()) return;
+    admCall('admin_getAll', [], admSetData);
+  }
+  function admSetData(d, hub) {
+    ADM.data = d;
+    if (hub !== false) ADM.hubDirty = true;
+    admRender();
+  }
+  function admConfirmDiscard() {
+    return true;
+  }
+  function admTab(t) {
+    if (t === ADM.tab) return;
+    ADM.tab = t;
+    admRender();
+  }
+
+  function admRender() {
+    const d = ADM.data;
+    if (!d) return;
+    document.getElementById('admTabs').innerHTML = ADM_TABS.map(t =>
+      `<button class="adm-tab ${ADM.tab === t.id ? 'active' : ''}" onclick="admTab('${t.id}')">${t.label}${t.count ? `<span class="n">${t.count(d)}</span>` : ''}</button>`
+    ).join('');
+    ({ emp: admEmpPane, sys: admSysPane, role: admRolePane, log: admLogPane })[ADM.tab]();
+  }
+
+  // lookups
+  function admSys(id) { return ADM.data.systems.find(s => s.SYSTEM_ID === id); }
+  function admRole(id) { return ADM.data.roles.find(r => r.ROLE_ID === id); }
+  function admRolesOf(sysId) { return ADM.data.roles.filter(r => r.SYSTEM_ID === sysId); }
+  function admAccessOf(userId) { return ADM.data.access.filter(a => a.USER_ID === userId); }
+  function admSortedSystems() { return ADM.data.systems.slice().sort((a, b) => (Number(a.SORT_ORDER) || 999) - (Number(b.SORT_ORDER) || 999)); }
+  function admSysOpts(sel, blankLabel) {
+    return (blankLabel != null ? `<option value="">${esc(blankLabel)}</option>` : '') +
+      admSortedSystems().map(s => `<option value="${esc(s.SYSTEM_ID)}" ${s.SYSTEM_ID === sel ? 'selected' : ''}>${esc(s.ICON)} ${esc(s.SYSTEM_NAME || s.SYSTEM_ID)}</option>`).join('');
+  }
+  function admStatusOpts(list, sel) { return list.map(s => `<option ${aU(sel) === s ? 'selected' : ''}>${s}</option>`).join(''); }
+  function admUniq(arr) { return Array.from(new Set(arr.map(aS).filter(Boolean))).sort(); }
+
+  // modal
+  function admOpenModal(title, html, onSave, saveLabel) {
+    document.getElementById('admMTitle').textContent = title;
+    document.getElementById('admMBody').innerHTML = html;
+    const b = document.getElementById('admMSave');
+    b.textContent = saveLabel || 'Save';
+    b.onclick = onSave;
+    document.getElementById('admModal').classList.add('open');
+    const first = document.querySelector('#admMBody input:not([disabled]), #admMBody select:not([disabled])');
+    if (first) first.focus();
+  }
+  function admCloseModal() { document.getElementById('admModal').classList.remove('open'); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.getElementById('admModal').classList.contains('open')) { e.stopPropagation(); admCloseModal(); }
+  }, true);
+
+  // ─── EMPLOYEES ─────────────────────────────────────────────────────────
+  function admEmpPane() {
+    const d = ADM.data, f = ADM.f;
+    const depts = admUniq(d.users.map(u => u.DEPARTMENT));
+    document.getElementById('admBody').innerHTML = `
+      <div class="adm-tools">
+        <input class="adm-in search" placeholder="Search name, email, ID, mobile…" value="${esc(f.q)}" oninput="ADM.f.q=this.value;admEmpList()">
+        <select class="adm-sel" onchange="ADM.f.status=this.value;admEmpList()">
+          <option value="">All status</option>${admStatusOpts(['ACTIVE','INACTIVE','SUSPENDED'], f.status)}
+        </select>
+        <select class="adm-sel" onchange="ADM.f.dept=this.value;admEmpList()">
+          <option value="">All departments</option>${depts.map(x => `<option ${x === f.dept ? 'selected' : ''}>${esc(x)}</option>`).join('')}
+        </select>
+        <select class="adm-sel" onchange="ADM.f.sys=this.value;admEmpList()">${admSysOpts(f.sys, 'Any system access')}</select>
+        <div class="grow"></div>
+        <button class="adm-btn primary" onclick="admEmpForm()">＋ Add Employee</button>
+      </div>
+      <div class="adm-wrap" id="admList"></div>`;
+    admEmpList();
+  }
+
+  function admEmpList() {
+    const d = ADM.data, f = ADM.f, q = f.q.trim().toLowerCase();
+    const list = d.users.filter(u => {
+      if (f.status && aU(u.STATUS) !== f.status) return false;
+      if (f.dept && aS(u.DEPARTMENT) !== f.dept) return false;
+      if (f.sys && !admAccessOf(u.USER_ID).some(a => a.SYSTEM_ID === f.sys)) return false;
+      if (q && [u.USER_ID, u.FULL_NAME, u.EMAIL, u.MOBILE, u.DESIGNATION, u.DEPARTMENT].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    const el = document.getElementById('admList');
+    if (!list.length) { el.innerHTML = `<div class="adm-empty">No employees match.</div>`; return; }
+    el.innerHTML = `<table class="adm-tbl"><thead><tr>
+        <th>ID</th><th>Employee</th><th>Designation / Dept</th><th>System access</th><th>Status</th><th>Last login</th><th></th>
+      </tr></thead><tbody>${list.map(u => {
+        const chips = admAccessOf(u.USER_ID).map(a => {
+          const s = admSys(a.SYSTEM_ID), r = admRole(a.ROLE_ID);
+          return `<span class="adm-chip ${aU(a.STATUS) !== 'ACTIVE' ? 'off' : ''}" title="${esc(a.ROLE_ID)}">${esc(s ? s.ICON : '')} ${esc(a.SYSTEM_ID)}: ${esc(r ? r.ROLE_NAME : a.ROLE_ID)}</span>`;
+        }).join('') || '<span class="mut">No access</span>';
+        return `<tr>
+          <td class="mut">${esc(u.USER_ID)}</td>
+          <td><div class="nm">${esc(u.FULL_NAME)}${aB(u.IS_SUPER_ADMIN) ? '<span class="adm-sa">SUPER ADMIN</span>' : ''}</div>
+              <div class="mut">${esc(u.EMAIL)}${u.MOBILE ? ' | ' + esc(u.MOBILE) : ''}</div></td>
+          <td>${esc(u.DESIGNATION)}<div class="mut">${esc(u.DEPARTMENT)}</div></td>
+          <td>${chips}</td>
+          <td><span class="adm-st ${esc(aU(u.STATUS))}">${esc(aU(u.STATUS) || '—')}</span></td>
+          <td class="mut">${esc(u.LAST_LOGIN || '—')}</td>
+          <td class="act">
+            <button class="adm-btn sm" onclick="admEmpForm('${esc(u.USER_ID)}')">Edit</button>
+            <button class="adm-btn sm danger" onclick="admEmpDelete('${esc(u.USER_ID)}')">Delete</button>
+          </td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+
+  function admEmpForm(userId) {
+    const d = ADM.data;
+    const u = userId ? d.users.find(x => x.USER_ID === userId) : { STATUS: 'ACTIVE' };
+    if (!u) return;
+    const acc = userId ? admAccessOf(userId) : [];
+    const depts = admUniq(d.users.map(x => x.DEPARTMENT));
+    const desigs = admUniq(d.users.map(x => x.DESIGNATION));
+
+    const accRows = admSortedSystems().map(s => {
+      const a = acc.find(x => x.SYSTEM_ID === s.SYSTEM_ID) || {};
+      const k = s.SYSTEM_ID;
+      const opts = admRolesOf(k).map(r =>
+        `<option value="${esc(r.ROLE_ID)}" ${r.ROLE_ID === a.ROLE_ID ? 'selected' : ''}>${esc(r.ROLE_NAME || r.ROLE_CODE)}${aU(r.STATUS) === 'INACTIVE' ? ' (inactive)' : ''}</option>`).join('');
+      return `<tr class="${a.ROLE_ID ? '' : 'none'}" id="arow_${esc(k)}">
+        <td><b>${esc(s.ICON)} ${esc(s.SYSTEM_NAME || k)}</b>${aU(s.STATUS) !== 'ACTIVE' ? `<div class="mut">${esc(aU(s.STATUS))}</div>` : ''}</td>
+        <td><select class="adm-sel" id="ar_${esc(k)}" onchange="document.getElementById('arow_${esc(k)}').className=this.value?'':'none'">
+          <option value="">— No access —</option>${opts}</select></td>
+        <td><input class="adm-in" type="date" id="af_${esc(k)}" value="${esc(a.VALID_FROM || '')}"></td>
+        <td><input class="adm-in" type="date" id="at_${esc(k)}" value="${esc(a.VALID_TO || '')}"></td>
+        <td><select class="adm-sel" id="as_${esc(k)}">${admStatusOpts(['ACTIVE','INACTIVE'], a.STATUS || 'ACTIVE')}</select></td>
+      </tr>`;
+    }).join('');
+
+    admOpenModal(userId ? 'Edit Employee — ' + userId : 'Add Employee', `
+      <div class="adm-grid">
+        <div class="adm-f"><label>Full name <span class="req">*</span></label><input class="adm-in" id="fName" value="${esc(u.FULL_NAME)}"></div>
+        <div class="adm-f"><label>Google email <span class="req">*</span></label><input class="adm-in" id="fEmail" type="email" value="${esc(u.EMAIL)}"></div>
+        <div class="adm-f"><label>Mobile</label><input class="adm-in" id="fMobile" value="${esc(u.MOBILE)}"></div>
+        <div class="adm-f"><label>Status</label><select class="adm-sel" id="fStatus">${admStatusOpts(['ACTIVE','INACTIVE','SUSPENDED'], u.STATUS)}</select></div>
+        <div class="adm-f"><label>Designation</label><input class="adm-in" id="fDesig" list="dlDesig" value="${esc(u.DESIGNATION)}">
+          <datalist id="dlDesig">${desigs.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="adm-f"><label>Department</label><input class="adm-in" id="fDept" list="dlDept" value="${esc(u.DEPARTMENT)}">
+          <datalist id="dlDept">${depts.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="adm-f"><label>Password</label>
+          <div class="adm-pw"><input class="adm-in" id="fPwd" type="password" value="${esc(u.PASSWORD)}">
+          <button type="button" class="adm-btn" onclick="const p=document.getElementById('fPwd');p.type=p.type==='password'?'text':'password'">👁</button></div></div>
+        <div class="adm-f full"><label class="adm-chk"><input type="checkbox" id="fSuper" ${aB(u.IS_SUPER_ADMIN) ? 'checked' : ''}> Super Admin (sees every system + Admin Console)</label></div>
+        <div class="adm-f full"><label>Remarks</label><textarea class="adm-ta" id="fRemarks">${esc(u.REMARKS)}</textarea></div>
+      </div>
+      <div class="adm-sec">System access</div>
+      <div class="adm-wrap"><table class="adm-tbl adm-acc"><thead><tr><th>System</th><th>Role</th><th>Valid from</th><th>Valid to</th><th>Status</th></tr></thead>
+      <tbody>${accRows}</tbody></table></div>
+      <p class="adm-hint" style="margin-top:8px">Leave dates blank for no limit. One role per system.</p>`,
+      () => admEmpSave(userId || ''));
+  }
+
+  function admEmpSave(userId) {
+    const user = {
+      USER_ID: userId, FULL_NAME: aV('fName'), EMAIL: aV('fEmail'), MOBILE: aV('fMobile'),
+      STATUS: aV('fStatus'), DESIGNATION: aV('fDesig'), DEPARTMENT: aV('fDept'),
+      PASSWORD: aV('fPwd'), IS_SUPER_ADMIN: aC('fSuper'), REMARKS: aV('fRemarks')
+    };
+    if (!user.FULL_NAME.trim() || !user.EMAIL.trim()) { toast('Name and email are required', 'error'); return; }
+    const access = ADM.data.systems.map(s => ({
+      SYSTEM_ID: s.SYSTEM_ID, ROLE_ID: aV('ar_' + s.SYSTEM_ID),
+      VALID_FROM: aV('af_' + s.SYSTEM_ID), VALID_TO: aV('at_' + s.SYSTEM_ID), STATUS: aV('as_' + s.SYSTEM_ID)
+    }));
+    admCall('admin_saveUser', [{ user: user, access: access }], d => { admCloseModal(); admSetData(d); },
+      userId ? 'Employee updated' : 'Employee added');
+  }
+
+  function admEmpDelete(userId) {
+    const u = ADM.data.users.find(x => x.USER_ID === userId);
+    if (!u) return;
+    const n = admAccessOf(userId).length;
+    if (!confirm(`Delete ${u.FULL_NAME} (${userId})?\n\nThis permanently removes the employee and ${n} access row(s).\nTip: set Status = INACTIVE instead to keep history.`)) return;
+    admCall('admin_deleteUser', [userId], admSetData, 'Employee deleted');
+  }
+
+  // ─── SYSTEMS ───────────────────────────────────────────────────────────
+  function admSysPane() {
+    const list = admSortedSystems();
+    document.getElementById('admBody').innerHTML = `
+      <div class="adm-tools"><div class="grow"></div><button class="adm-btn primary" onclick="admSysForm()">＋ Add System</button></div>
+      <div class="adm-wrap">${!list.length ? '<div class="adm-empty">No systems yet.</div>' : `
+      <table class="adm-tbl"><thead><tr><th class="c">#</th><th>System</th><th>Category</th><th>Open</th><th>URL</th><th class="c">Roles</th><th class="c">Users</th><th>Status</th><th></th></tr></thead>
+      <tbody>${list.map(s => `<tr>
+        <td class="c mut">${esc(s.SORT_ORDER)}</td>
+        <td><div class="nm"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(s.COLOR || '#00A8E1')};margin-right:6px"></span>${esc(s.ICON)} ${esc(s.SYSTEM_NAME)}</div>
+            <div class="mut">${esc(s.SYSTEM_ID)} | ${esc(s.DESCRIPTION)}</div></td>
+        <td>${esc(s.CATEGORY)}</td>
+        <td class="mut">${esc(s.OPEN_MODE || 'IFRAME')}</td>
+        <td>${s.WEBAPP_URL ? '<span class="adm-st ACTIVE">Set</span>' : '<span class="adm-st SUSPENDED">Missing</span>'}</td>
+        <td class="c">${admRolesOf(s.SYSTEM_ID).length}</td>
+        <td class="c">${ADM.data.access.filter(a => a.SYSTEM_ID === s.SYSTEM_ID).length}</td>
+        <td><span class="adm-st ${esc(aU(s.STATUS))}">${esc(aU(s.STATUS))}</span></td>
+        <td class="act">
+          <button class="adm-btn sm" onclick="admSysForm('${esc(s.SYSTEM_ID)}')">Edit</button>
+          <button class="adm-btn sm danger" onclick="admSysDelete('${esc(s.SYSTEM_ID)}')">Delete</button>
+        </td></tr>`).join('')}</tbody></table>`}</div>`;
+  }
+
+  function admSysForm(id) {
+    const s = id ? admSys(id) : { STATUS: 'ACTIVE', OPEN_MODE: 'IFRAME', COLOR: '#00A8E1', ICON: '🔧',
+      SORT_ORDER: ADM.data.systems.reduce((m, x) => Math.max(m, Number(x.SORT_ORDER) || 0), 0) + 1 };
+    if (!s) return;
+    const cats = admUniq(ADM.data.systems.map(x => x.CATEGORY));
+    admOpenModal(id ? 'Edit System — ' + id : 'Add System', `
+      <div class="adm-grid">
+        <div class="adm-f"><label>System ID <span class="req">*</span></label><input class="adm-in" id="sId" value="${esc(s.SYSTEM_ID)}" ${id ? 'disabled' : ''} placeholder="e.g. HR_PORTAL" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,'')"></div>
+        <div class="adm-f"><label>System name <span class="req">*</span></label><input class="adm-in" id="sName" value="${esc(s.SYSTEM_NAME)}"></div>
+        <div class="adm-f full"><label>Description</label><input class="adm-in" id="sDesc" value="${esc(s.DESCRIPTION)}"></div>
+        <div class="adm-f full"><label>Web app URL (/exec)</label><input class="adm-in" id="sUrl" value="${esc(s.WEBAPP_URL)}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="adm-f"><label>Icon (emoji)</label><input class="adm-in" id="sIcon" value="${esc(s.ICON)}" maxlength="4"></div>
+        <div class="adm-f"><label>Color</label><input class="adm-in" id="sColor" type="color" value="${esc(s.COLOR || '#00A8E1')}" style="padding:3px"></div>
+        <div class="adm-f"><label>Category</label><input class="adm-in" id="sCat" list="dlCat" value="${esc(s.CATEGORY)}">
+          <datalist id="dlCat">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="adm-f"><label>Sort order</label><input class="adm-in" id="sSort" type="number" value="${esc(s.SORT_ORDER)}"></div>
+        <div class="adm-f"><label>Open mode</label><select class="adm-sel" id="sMode">${admStatusOpts(['IFRAME','NEW_TAB'], s.OPEN_MODE || 'IFRAME')}</select></div>
+        <div class="adm-f"><label>Status</label><select class="adm-sel" id="sStatus">${admStatusOpts(['ACTIVE','MAINTENANCE','HIDDEN'], s.STATUS)}</select></div>
+        <div class="adm-f full"><label>Maintenance message</label><input class="adm-in" id="sMaint" value="${esc(s.MAINTENANCE_MSG)}" placeholder="Shown on the card when status = MAINTENANCE"></div>
+        <div class="adm-f full"><label>Remarks</label><textarea class="adm-ta" id="sRemarks">${esc(s.REMARKS)}</textarea></div>
+      </div>`, () => {
+        const rec = {
+          SYSTEM_ID: id || aV('sId'), SYSTEM_NAME: aV('sName'), DESCRIPTION: aV('sDesc'), WEBAPP_URL: aV('sUrl').trim(),
+          ICON: aV('sIcon'), COLOR: aV('sColor'), CATEGORY: aV('sCat'), SORT_ORDER: aV('sSort'),
+          OPEN_MODE: aV('sMode'), STATUS: aV('sStatus'), MAINTENANCE_MSG: aV('sMaint'), REMARKS: aV('sRemarks')
+        };
+        admCall('admin_saveSystem', [rec, !id], d => { admCloseModal(); admSetData(d); }, id ? 'System updated' : 'System added');
+      });
+  }
+
+  function admSysDelete(id) {
+    const nR = admRolesOf(id).length;
+    const nA = ADM.data.access.filter(a => a.SYSTEM_ID === id).length;
+    const nP = ADM.data.perm.rows.filter(p => p.SYSTEM_ID === id).length;
+    const typed = prompt(`Delete system ${id}?\n\nThis also deletes ${nR} role(s), ${nA} access row(s), ${nP} permission row(s).\nTip: set Status = HIDDEN instead.\n\nType ${id} to confirm:`);
+    if (typed !== id) { if (typed !== null) toast('Confirmation did not match', 'error'); return; }
+    admCall('admin_deleteSystem', [id], admSetData, 'System deleted');
+  }
+
+  // ─── ROLES ─────────────────────────────────────────────────────────────
+  function admRolePane() {
+    document.getElementById('admBody').innerHTML = `
+      <div class="adm-tools">
+        <select class="adm-sel" onchange="ADM.f.roleSys=this.value;admRoleList()">${admSysOpts(ADM.f.roleSys, 'All systems')}</select>
+        <div class="grow"></div>
+        <button class="adm-btn primary" onclick="admRoleForm()">＋ Add Role</button>
+      </div>
+      <div class="adm-wrap" id="admList"></div>`;
+    admRoleList();
+  }
+
+  function admRoleList() {
+    const order = {};
+    admSortedSystems().forEach((s, i) => { order[s.SYSTEM_ID] = i; });
+    const list = ADM.data.roles.filter(r => !ADM.f.roleSys || r.SYSTEM_ID === ADM.f.roleSys)
+      .sort((a, b) => ((order[a.SYSTEM_ID] ?? 999) - (order[b.SYSTEM_ID] ?? 999)) || aS(a.ROLE_CODE).localeCompare(aS(b.ROLE_CODE)));
+    const el = document.getElementById('admList');
+    if (!list.length) { el.innerHTML = '<div class="adm-empty">No roles.</div>'; return; }
+    el.innerHTML = `<table class="adm-tbl"><thead><tr><th>System</th><th>Role</th><th>Code</th><th class="c">Sys admin</th><th>Inherits from</th><th class="c">Users</th><th>Status</th><th></th></tr></thead>
+      <tbody>${list.map(r => {
+        const s = admSys(r.SYSTEM_ID), p = admRole(r.INHERITS_FROM);
+        return `<tr>
+          <td>${esc(s ? s.ICON + ' ' + s.SYSTEM_NAME : r.SYSTEM_ID)}</td>
+          <td><div class="nm">${esc(r.ROLE_NAME)}</div><div class="mut">${esc(r.ROLE_ID)}${r.REMARKS ? ' | ' + esc(r.REMARKS) : ''}</div></td>
+          <td><span class="adm-chip">${esc(r.ROLE_CODE)}</span></td>
+          <td class="c">${aB(r.IS_SYSTEM_ADMIN) ? '✔' : ''}</td>
+          <td class="mut">${esc(p ? p.ROLE_NAME : r.INHERITS_FROM || '—')}</td>
+          <td class="c">${ADM.data.access.filter(a => a.ROLE_ID === r.ROLE_ID).length}</td>
+          <td><span class="adm-st ${esc(aU(r.STATUS) || 'ACTIVE')}">${esc(aU(r.STATUS) || 'ACTIVE')}</span></td>
+          <td class="act">
+            <button class="adm-btn sm" onclick="admRoleForm('${esc(r.ROLE_ID)}')">Edit</button>
+            <button class="adm-btn sm danger" onclick="admRoleDelete('${esc(r.ROLE_ID)}')">Delete</button>
+          </td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+
+  function admInheritOpts(sysId, selfId, sel) {
+    return '<option value="">— None —</option>' + admRolesOf(sysId).filter(r => r.ROLE_ID !== selfId)
+      .map(r => `<option value="${esc(r.ROLE_ID)}" ${r.ROLE_ID === sel ? 'selected' : ''}>${esc(r.ROLE_NAME)} (${esc(r.ROLE_CODE)})</option>`).join('');
+  }
+
+  function admRoleForm(roleId) {
+    const r = roleId ? admRole(roleId) : { SYSTEM_ID: ADM.f.roleSys || (admSortedSystems()[0] || {}).SYSTEM_ID || '', STATUS: 'ACTIVE' };
+    if (!r) return;
+    admOpenModal(roleId ? 'Edit Role — ' + roleId : 'Add Role', `
+      <div class="adm-grid">
+        <div class="adm-f"><label>System <span class="req">*</span></label>
+          <select class="adm-sel" id="rSys" ${roleId ? 'disabled' : ''} onchange="document.getElementById('rInh').innerHTML=admInheritOpts(this.value,'','')">${admSysOpts(r.SYSTEM_ID)}</select></div>
+        <div class="adm-f"><label>Role code <span class="req">*</span></label>
+          <input class="adm-in" id="rCode" value="${esc(r.ROLE_CODE)}" ${roleId ? 'disabled' : ''} placeholder="e.g. DOER, HOD" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,'')"></div>
+        <div class="adm-f"><label>Role name <span class="req">*</span></label><input class="adm-in" id="rName" value="${esc(r.ROLE_NAME)}"></div>
+        <div class="adm-f"><label>Status</label><select class="adm-sel" id="rStatus">${admStatusOpts(['ACTIVE','INACTIVE'], r.STATUS || 'ACTIVE')}</select></div>
+        <div class="adm-f"><label>Inherits permissions from</label><select class="adm-sel" id="rInh">${admInheritOpts(r.SYSTEM_ID, roleId, r.INHERITS_FROM)}</select></div>
+        <div class="adm-f"><label>&nbsp;</label><label class="adm-chk"><input type="checkbox" id="rAdmin" ${aB(r.IS_SYSTEM_ADMIN) ? 'checked' : ''}> System admin (all features)</label></div>
+        <div class="adm-f full"><label>Remarks</label><textarea class="adm-ta" id="rRemarks">${esc(r.REMARKS)}</textarea></div>
+      </div>
+      <p class="adm-hint" style="margin-top:10px">Role ID is generated as SYSTEM_CODE (e.g. CLAP_HOD). System and code cannot be changed later.</p>`, () => {
+        const rec = {
+          ROLE_ID: roleId || '', SYSTEM_ID: aV('rSys'), ROLE_CODE: aV('rCode'), ROLE_NAME: aV('rName'),
+          STATUS: aV('rStatus'), INHERITS_FROM: aV('rInh'), IS_SYSTEM_ADMIN: aC('rAdmin'), REMARKS: aV('rRemarks')
+        };
+        admCall('admin_saveRole', [rec, !roleId], d => { admCloseModal(); admSetData(d); }, roleId ? 'Role updated' : 'Role added');
+      });
+  }
+
+  function admRoleDelete(roleId) {
+    const n = ADM.data.access.filter(a => a.ROLE_ID === roleId).length;
+    if (n) { toast(`Assigned to ${n} employee(s). Reassign them first.`, 'error'); return; }
+    if (!confirm('Delete role ' + roleId + '?')) return;
+    admCall('admin_deleteRole', [roleId], admSetData, 'Role deleted');
+  }
+
+  // ─── PERMISSIONS ───────────────────────────────────────────────────────
+  function admTri(v) {
+    if (v === true) return 'TRUE';
+    if (v === false) return 'FALSE';
+    const s = aS(v).toLowerCase();
+    if (['true','yes','1','y'].indexOf(s) > -1) return 'TRUE';
+    if (['false','no','0','n'].indexOf(s) > -1) return 'FALSE';
+    return '';
+  }
+  function admPermCodes(sysId) {
+    const seen = {}, out = [];
+    admRolesOf(sysId).forEach(r => {
+      const c = aU(r.ROLE_CODE);
+      if (!c || seen[c]) return;
+      seen[c] = 1;
+      out.push({ code: c, name: r.ROLE_NAME, admin: aB(r.IS_SYSTEM_ADMIN), parent: admRole(r.INHERITS_FROM) });
+    });
+    return out;
+  }
+  function admPermLoad(sysId) {
+    const codes = admPermCodes(sysId);
+    ADM.perm.sys = sysId;
+    ADM.perm.dirty = false;
+    ADM.perm.rows = ADM.data.perm.rows.filter(p => p.SYSTEM_ID === sysId).map(p => ({
+      FEATURE_KEY: aS(p.FEATURE_KEY), FEATURE_LABEL: aS(p.FEATURE_LABEL), FEATURE_GROUP: aS(p.FEATURE_GROUP),
+      values: codes.reduce((o, c) => { o[c.code] = c.admin ? 'TRUE' : admTri(p[c.code]); return o; }, {})
+    }));
+  }
+  function admPermPane() {
+    if (!ADM.perm.sys) {
+      const first = admSortedSystems()[0];
+      if (first) admPermLoad(first.SYSTEM_ID);
+    }
+    document.getElementById('admBody').innerHTML = `
+      <div class="adm-tools">
+        <select class="adm-sel" onchange="admPermSwitch(this)">${admSysOpts(ADM.perm.sys)}</select>
+        <span class="adm-dirty" id="admDirty"></span>
+        <div class="grow"></div>
+        <button class="adm-btn" onclick="admPermAdd()">＋ Add Feature</button>
+        <button class="adm-btn primary" onclick="admPermSave()">💾 Save Permissions</button>
+      </div>
+      <div class="adm-wrap" id="admList"></div>
+      <p class="adm-hint" style="margin-top:10px">Inherit = use the parent role's value; with no parent, it defaults to Allowed. System-admin roles always get every feature.</p>`;
+    admPermList();
+  }
+  function admPermSwitch(sel) {
+    if (ADM.perm.dirty && !confirm('Discard unsaved permission changes?')) { sel.value = ADM.perm.sys; return; }
+    admPermLoad(sel.value);
+    admPermPane();
+  }
+  function admPermMark() { ADM.perm.dirty = true; const e = document.getElementById('admDirty'); if (e) e.textContent = '● Unsaved changes'; }
+  function admPermList() {
+    const el = document.getElementById('admList');
+    if (!ADM.perm.sys) { el.innerHTML = '<div class="adm-empty">Create a system first.</div>'; return; }
+    const codes = admPermCodes(ADM.perm.sys);
+    if (!codes.length) { el.innerHTML = '<div class="adm-empty">This system has no roles yet. Add roles in the Roles tab.</div>'; return; }
+    const rows = ADM.perm.rows;
+    el.innerHTML = `<table class="adm-tbl adm-perm"><thead><tr>
+        <th style="min-width:170px">Feature key</th><th style="min-width:220px">Label</th><th style="min-width:120px">Group</th>
+        ${codes.map(c => `<th class="c" title="${esc(c.parent ? 'Inherits from ' + c.parent.ROLE_NAME : '')}">${esc(c.name)}<div class="mut" style="font-weight:600">${esc(c.code)}${c.parent ? ' ← ' + esc(c.parent.ROLE_CODE) : ''}</div></th>`).join('')}
+        <th></th></tr></thead>
+      <tbody>${rows.length ? rows.map((r, i) => `<tr>
+        <td><input class="adm-in" value="${esc(r.FEATURE_KEY)}" placeholder="feature_key" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'');ADM.perm.rows[${i}].FEATURE_KEY=this.value;admPermMark()"></td>
+        <td><input class="adm-in" value="${esc(r.FEATURE_LABEL)}" oninput="ADM.perm.rows[${i}].FEATURE_LABEL=this.value;admPermMark()"></td>
+        <td><input class="adm-in" list="dlGroup" value="${esc(r.FEATURE_GROUP)}" oninput="ADM.perm.rows[${i}].FEATURE_GROUP=this.value;admPermMark()"></td>
+        ${codes.map(c => c.admin
+          ? `<td class="c"><span class="adm-st ACTIVE">Always</span></td>`
+          : `<td class="c"><select class="adm-sel tri ${r.values[c.code] === 'TRUE' ? 'Y' : r.values[c.code] === 'FALSE' ? 'N' : ''}"
+               onchange="ADM.perm.rows[${i}].values['${c.code}']=this.value;this.className='adm-sel tri '+(this.value==='TRUE'?'Y':this.value==='FALSE'?'N':'');admPermMark()">
+               <option value="" ${r.values[c.code] === '' ? 'selected' : ''}>Inherit</option>
+               <option value="TRUE" ${r.values[c.code] === 'TRUE' ? 'selected' : ''}>✔ Allow</option>
+               <option value="FALSE" ${r.values[c.code] === 'FALSE' ? 'selected' : ''}>✖ Deny</option>
+             </select></td>`).join('')}
+        <td class="act"><button class="adm-btn sm danger" onclick="admPermDel(${i})">✕</button></td>
+      </tr>`).join('') : `<tr><td colspan="${codes.length + 4}" class="adm-empty">No features defined. Click “Add Feature”.</td></tr>`}</tbody></table>
+      <datalist id="dlGroup"><option value="VISIBILITY"><option value="DATA"><option value="ACTION"></datalist>`;
+    if (ADM.perm.dirty) admPermMark();
+  }
+  function admPermAdd() {
+    const codes = admPermCodes(ADM.perm.sys);
+    ADM.perm.rows.push({ FEATURE_KEY: '', FEATURE_LABEL: '', FEATURE_GROUP: 'VISIBILITY',
+      values: codes.reduce((o, c) => { o[c.code] = c.admin ? 'TRUE' : ''; return o; }, {}) });
+    admPermMark();
+    admPermList();
+    const ins = document.querySelectorAll('#admList tbody tr:last-child input');
+    if (ins[0]) ins[0].focus();
+  }
+  function admPermDel(i) {
+    const r = ADM.perm.rows[i];
+    if (r.FEATURE_KEY && !confirm('Remove feature "' + r.FEATURE_KEY + '"?')) return;
+    ADM.perm.rows.splice(i, 1);
+    admPermMark();
+    admPermList();
+  }
+  function admPermSave() {
+    const bad = ADM.perm.rows.find(r => !r.FEATURE_KEY);
+    if (bad) { toast('Every feature needs a key', 'error'); return; }
+    admCall('admin_savePermissions', [ADM.perm.sys, ADM.perm.rows], d => {
+      ADM.data = d;
+      admPermLoad(ADM.perm.sys);
+      admRender();
+    }, 'Permissions saved');
+  }
+
+  // ─── ACTIVITY LOG ──────────────────────────────────────────────────────
+  function admLogPane() {
+    const L = ADM.logs;
+    document.getElementById('admBody').innerHTML = `
+      <div class="adm-tools">
+        <input class="adm-in search" placeholder="Search email, action, detail…" value="${esc(L.q)}" onchange="ADM.logs.q=this.value;admLogLoad()">
+        <select class="adm-sel" onchange="ADM.logs.sys=this.value;admLogLoad()">
+          <option value="">All systems</option><option value="HUB" ${L.sys === 'HUB' ? 'selected' : ''}>HUB</option>
+          ${admSortedSystems().map(s => `<option value="${esc(s.SYSTEM_ID)}" ${s.SYSTEM_ID === L.sys ? 'selected' : ''}>${esc(s.SYSTEM_ID)}</option>`).join('')}
+        </select>
+        <select class="adm-sel" onchange="ADM.logs.result=this.value;admLogLoad()">
+          <option value="">All results</option>${admStatusOpts(['OK','BLOCKED'], L.result)}
+        </select>
+        <select class="adm-sel" onchange="ADM.logs.limit=Number(this.value);admLogLoad()">
+          ${[100, 300, 1000].map(n => `<option value="${n}" ${L.limit === n ? 'selected' : ''}>Last ${n}</option>`).join('')}
+        </select>
+        <div class="grow"></div>
+        <button class="adm-btn" onclick="admTrimLog()">Trim log (keep 5000)</button>
+        <button class="adm-btn" onclick="admPurgeTokens()">Purge used/expired SSO tokens</button>
+      </div>
+      <div class="adm-wrap" id="admList"><div class="adm-empty">Loading…</div></div>`;
+    admLogLoad();
+  }
+  function admLogLoad() {
+    const L = ADM.logs;
+    admCall('admin_getLogs', [{ q: L.q, systemId: L.sys, result: L.result, limit: L.limit }], res => {
+      L.rows = res.rows; L.total = res.total;
+      const el = document.getElementById('admList');
+      if (!el || ADM.tab !== 'log') return;
+      if (!L.rows.length) { el.innerHTML = '<div class="adm-empty">No log entries match.</div>'; return; }
+      el.innerHTML = `<table class="adm-tbl"><thead><tr><th>Time</th><th>Email</th><th>System</th><th>Action</th><th>Detail</th><th>Result</th></tr></thead>
+        <tbody>${L.rows.map(r => `<tr>
+          <td class="mut" style="white-space:nowrap">${esc(r.ts)}</td><td>${esc(r.email)}</td><td>${esc(r.systemId)}</td>
+          <td><b>${esc(r.action)}</b></td><td class="mut">${esc(r.detail)}</td>
+          <td><span class="adm-st ${r.result === 'OK' ? 'ACTIVE' : 'SUSPENDED'}">${esc(r.result)}</span></td>
+        </tr>`).join('')}</tbody></table>
+        <div class="adm-hint" style="padding:10px 12px">Showing ${L.rows.length} of ${L.total} total entries.</div>`;
+    });
+  }
+  function admTrimLog() {
+    if (!confirm('Delete old log entries and keep only the latest 5000?')) return;
+    admCall('admin_trimLog', [], admLogLoad, 'Log trimmed');
+  }
+  function admPurgeTokens() {
+    admCall('admin_purgeTokens', [], n => toast('Removed ' + n + ' token(s)', 'success'));
+  }
+</script>
