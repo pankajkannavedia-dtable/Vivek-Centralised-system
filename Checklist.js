@@ -1,6 +1,6 @@
-const CLAP_SYSTEM_ID = 'CLAP';
+const CHECKLIST_SYSTEM_ID = 'CHECKLIST';
 
-/*** RUN ONCE — registers CLAP as a system + its 3 roles, adds PASSWORD col ***/
+/*** RUN ONCE — registers Checklist as a system + its 3 roles, adds PASSWORD col ***/
 function setupClapAuth() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -11,32 +11,32 @@ function setupClapAuth() {
     usersSh.getRange(1, hdr.length + 1).setValue('PASSWORD');
   }
 
-  // 2) Register CLAP in AUTH_SYSTEMS (skip if already there)
+  // 2) Register Checklist in AUTH_SYSTEMS (skip if already there)
   const sysSh = ss.getSheetByName('AUTH_SYSTEMS');
   const sysVals = sysSh.getDataRange().getValues();
-  const sysExists = sysVals.slice(1).some(r => r[0] === CLAP_SYSTEM_ID);
+  const sysExists = sysVals.slice(1).some(r => r[0] === CHECKLIST_SYSTEM_ID);
   if (!sysExists) {
     sysSh.appendRow([
-      CLAP_SYSTEM_ID, 'CLAP Checklist', 'Task accountability & checklist tracking',
+      CHECKLIST_SYSTEM_ID, 'Checklist', 'Task accountability & checklist tracking',
       '✅', '', 'IFRAME', sysVals.length, 'ACTIVE', 'OPS', '#1a4a6e', '', ''
     ]);
   }
 
-  // 3) Register CLAP roles in AUTH_ROLES (skip duplicates)
+  // 3) Register Checklist roles in AUTH_ROLES (skip duplicates)
   const rolesSh = ss.getSheetByName('AUTH_ROLES');
   const roleVals = rolesSh.getDataRange().getValues();
   const existingRoleIds = new Set(roleVals.slice(1).map(r => r[0]));
   const rolesToAdd = [
-    ['CLAP_ADMIN', CLAP_SYSTEM_ID, 'ADMIN', 'Administrator', true, null, 'ACTIVE', 'Full access — employees, tasks, reports, settings'],
-    ['CLAP_PC',    CLAP_SYSTEM_ID, 'PC',    'Process Coordinator', false, null, 'ACTIVE', 'Can view & mark all tasks done'],
-    ['CLAP_STAFF', CLAP_SYSTEM_ID, 'STAFF', 'Staff', false, null, 'ACTIVE', 'Sees only own tasks'],
+    ['CHECKLIST_ADMIN', CHECKLIST_SYSTEM_ID, 'ADMIN', 'Administrator', true, null, 'ACTIVE', 'Full access — employees, tasks, reports, settings'],
+    ['CHECKLIST_PC',    CHECKLIST_SYSTEM_ID, 'PC',    'Process Coordinator', false, null, 'ACTIVE', 'Can view & mark all tasks done'],
+    ['CHECKLIST_STAFF', CHECKLIST_SYSTEM_ID, 'STAFF', 'Staff', false, null, 'ACTIVE', 'Sees only own tasks'],
   ];
   rolesToAdd.forEach(r => { if (!existingRoleIds.has(r[0])) rolesSh.appendRow(r); });
 
-  Logger.log('CLAP auth setup complete.');
+  Logger.log('Checklist auth setup complete.');
 }
 
-/*** Grant one user access to CLAP with a role — call per person ***/
+/*** Grant one user access to Checklist with a role — call per person ***/
 function grantClapAccess(email, roleCode, password) {
   // roleCode: 'ADMIN' | 'PC' | 'STAFF'
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -53,14 +53,14 @@ function grantClapAccess(email, roleCode, password) {
 
   if (password) usersSh.getRange(uRow + 1, passCol + 1).setValue(password);
 
-  const roleId = 'CLAP_' + roleCode.toUpperCase();
+  const roleId = 'CHECKLIST_' + roleCode.toUpperCase();
   const accessSh = ss.getSheetByName('AUTH_USER_ACCESS');
   const aVals = accessSh.getDataRange().getValues();
-  const already = aVals.slice(1).some(r => r[1] === userId && r[3] === CLAP_SYSTEM_ID);
+  const already = aVals.slice(1).some(r => r[1] === userId && r[3] === CHECKLIST_SYSTEM_ID);
   if (already) { Logger.log('Access already exists for ' + email); return; }
 
   const nextId = 'A' + String(aVals.length).padStart(4, '0');
-  accessSh.appendRow([nextId, userId, email, CLAP_SYSTEM_ID, roleId, 'ACTIVE', '', '', '', new Date().toISOString(), '']);
+  accessSh.appendRow([nextId, userId, email, CHECKLIST_SYSTEM_ID, roleId, 'ACTIVE', '', '', '', new Date().toISOString(), '']);
   Logger.log('Granted ' + roleCode + ' access to ' + email);
 }
 

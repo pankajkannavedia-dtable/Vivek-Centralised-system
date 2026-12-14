@@ -187,7 +187,7 @@
   // lookups
   function admSys(id) { return ADM.data.systems.find(s => s.SYSTEM_ID === id); }
   function admRole(id) { return ADM.data.roles.find(r => r.ROLE_ID === id); }
-  function admRolesOf(sysId) { return ADM.data.roles.filter(r => r.SYSTEM_ID === sysId); }
+  function admRolesOf(sysId) { const k = String(sysId == null ? '' : sysId).trim(); return ADM.data.roles.filter(r => String(r.SYSTEM_ID == null ? '' : r.SYSTEM_ID).trim() === k); }
   function admAccessOf(userId) { return ADM.data.access.filter(a => a.USER_ID === userId); }
   function admSortedSystems() { return ADM.data.systems.slice().sort((a, b) => (Number(a.SORT_ORDER) || 999) - (Number(b.SORT_ORDER) || 999)); }
   function admSysOpts(sel, blankLabel) {
@@ -455,7 +455,7 @@
         <div class="adm-f"><label>&nbsp;</label><label class="adm-chk"><input type="checkbox" id="rAdmin" ${aB(r.IS_SYSTEM_ADMIN) ? 'checked' : ''}> System admin (all features)</label></div>
         <div class="adm-f full"><label>Remarks</label><textarea class="adm-ta" id="rRemarks">${esc(r.REMARKS)}</textarea></div>
       </div>
-      <p class="adm-hint" style="margin-top:10px">Role ID is generated as SYSTEM_CODE (e.g. CLAP_HOD). System and code cannot be changed later.</p>`, () => {
+      <p class="adm-hint" style="margin-top:10px">Role ID is generated as SYSTEM_CODE (e.g. CHECKLIST_HOD). System and code cannot be changed later.</p>`, () => {
         const rec = {
           ROLE_ID: roleId || '', SYSTEM_ID: aV('rSys'), ROLE_CODE: aV('rCode'), ROLE_NAME: aV('rName'),
           STATUS: aV('rStatus'), INHERITS_FROM: aV('rInh'), IS_SYSTEM_ADMIN: aC('rAdmin'), REMARKS: aV('rRemarks')
