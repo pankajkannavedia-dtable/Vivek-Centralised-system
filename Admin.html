@@ -6,26 +6,26 @@
   .adm { position: fixed; inset: 0; background: var(--bg); z-index: 300; display: none; flex-direction: column }
   .adm.open { display: flex }
   .adm-bar { height: 52px; background: var(--topbar-bg); color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; flex-shrink: 0; box-shadow: var(--shadow-md) }
-  .adm-bar .back { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16); padding: 7px 13px; border-radius: 7px; font-size: 1.1rem; font-weight: 700 }
+  .adm-bar .back { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16); padding: 7px 13px; border-radius: 0; font-size: 1.1rem; font-weight: 700 }
   .adm-bar .back:hover { background: rgba(255,255,255,.28) }
   .adm-bar .t { font-size: 1.1rem; font-weight: 700 }
   .adm-tabs { display: flex; gap: 4px; padding: 0 0 0 16px; margin-left: 6px; border-left: 2px solid rgba(255,255,255,.4); align-self: stretch; min-width: 0; overflow-x: auto; flex-shrink: 1 }
   .adm-tab { padding: 0 14px; font-size: 1.1rem; font-weight: 700; color: rgba(255,255,255,.75); border-bottom: 3px solid transparent; white-space: nowrap; display: flex; align-items: center }
   .adm-tab:hover { color: #fff }
   .adm-tab.active { color: #fff; border-bottom-color: #fff }
-  .adm-tab .n { font-size: 1.1rem; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.25); border-radius: 10px; padding: 1px 7px; margin-left: 6px; color: #fff }
+  .adm-tab .n { font-size: 1.1rem; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.25); border-radius: 0; padding: 1px 7px; margin-left: 6px; color: #fff }
   .adm-body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 18px 20px 20px }
   .adm-body > * { flex-shrink: 0 }
   .adm-body > .adm-wrap { flex: 1 1 auto; min-height: 0; overflow: auto }
 
   .adm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px }
   .adm-tools .grow { flex: 1 }
-  .adm-in, .adm-sel { height: 36px; border: 1.5px solid var(--line); border-radius: 7px; padding: 0 10px; font: inherit; font-size: 1.1rem; background: #fff; color: var(--text); min-width: 0 }
+  .adm-in, .adm-sel { height: 36px; border: 1.5px solid var(--line); border-radius: 0; padding: 0 10px; font: inherit; font-size: 1.1rem; background: #fff; color: var(--text); min-width: 0 }
   .adm-in:focus, .adm-sel:focus, .adm-ta:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-lighter) }
   .adm-in.search { width: 260px }
-  .adm-ta { border: 1.5px solid var(--line); border-radius: 7px; padding: 8px 10px; font: inherit; font-size: 1.1rem; width: 100%; min-height: 64px; resize: vertical }
+  .adm-ta { border: 1.5px solid var(--line); border-radius: 0; padding: 8px 10px; font: inherit; font-size: 1.1rem; width: 100%; min-height: 64px; resize: vertical }
 
-  .adm-btn { height: 36px; padding: 0 14px; border-radius: 7px; font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--text); white-space: nowrap }
+  .adm-btn { height: 36px; padding: 0 14px; border-radius: 0; font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--text); white-space: nowrap }
   .adm-btn:hover { border-color: var(--primary); color: var(--primary-dark) }
   .adm-btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border-color: transparent }
   .adm-btn.primary:hover { color: #fff; filter: brightness(1.06) }
@@ -34,7 +34,7 @@
   .adm-btn.sm { height: 28px; padding: 0 9px; font-size: 1.1rem }
   .adm-btn:disabled { opacity: .5; cursor: not-allowed }
 
-  .adm-wrap { background: #fff; border: 1px solid #b4c0c8; border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto }
+  .adm-wrap { background: #fff; border: 1px solid #b4c0c8; border-radius: 0; box-shadow: var(--shadow); overflow-x: auto }
   .adm-tbl { width: 100%; border-collapse: collapse; font-size: 1.1rem }
   .adm-tbl th { text-align: left; font-size: 1.1rem; font-weight: 700; color: var(--dim); background: var(--surface2); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; z-index: 2 }
   .adm-tbl td { padding: 10px 12px; border-bottom: 1px solid #b4c0c8; vertical-align: middle }
@@ -53,23 +53,23 @@
   .adm-tbl td.c, .adm-tbl th.c { text-align: center }
   .adm-empty { padding: 40px 16px; text-align: center; color: var(--dim) }
 
-  .adm-chip { display: inline-block; font-size: 1.1rem; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: var(--primary-lighter); color: var(--primary-darker); margin: 2px 4px 2px 0; white-space: nowrap }
+  .adm-chip { display: inline-block; font-size: 1.1rem; font-weight: 700; padding: 3px 8px; border-radius: 0; background: var(--primary-lighter); color: var(--primary-darker); margin: 2px 4px 2px 0; white-space: nowrap }
   .adm-chip.off { background: #f1f1f1; color: #888; text-decoration: line-through }
-  .adm-st { font-size: 1.1rem; font-weight: 800; padding: 3px 9px; border-radius: 10px; white-space: nowrap }
+  .adm-st { font-size: 1.1rem; font-weight: 800; padding: 3px 9px; border-radius: 0; white-space: nowrap }
   .adm-st.ACTIVE { background: #E6F4E6; color: var(--success) }
   .adm-st.INACTIVE, .adm-st.HIDDEN { background: #eee; color: #666 }
   .adm-st.SUSPENDED, .adm-st.MAINTENANCE { background: #FFF5F0; color: var(--danger) }
-  .adm-sa { font-size: 1.1rem; font-weight: 800; padding: 2px 7px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; margin-left: 6px }
+  .adm-sa { font-size: 1.1rem; font-weight: 800; padding: 2px 7px; border-radius: 0; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; margin-left: 6px }
 
   /* modal */
   .adm-modal { position: fixed; inset: 0; background: rgba(15,17,17,.45); z-index: 400; display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto }
   .adm-modal.open { display: flex }
-  .adm-dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 760px; box-shadow: var(--shadow-md); display: flex; flex-direction: column }
+  .adm-dialog { background: #fff; border-radius: 0; width: 100%; max-width: 760px; box-shadow: var(--shadow-md); display: flex; flex-direction: column }
   .adm-mh { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line-soft) }
   .adm-mh h3 { font-size: 1.1rem; color: var(--primary-darker) }
   .adm-mh button { font-size: 18px; color: var(--dim); padding: 4px 8px }
   .adm-mb { padding: 18px 20px }
-  .adm-mf { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line-soft); background: var(--surface2); border-radius: 0 0 12px 12px }
+  .adm-mf { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line-soft); background: var(--surface2); border-radius: 0}
   .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px }
   .adm-f { display: flex; flex-direction: column; gap: 5px }
   .adm-f.full { grid-column: 1 / -1 }
@@ -353,7 +353,7 @@
       <table class="adm-tbl"><thead><tr><th class="c">#</th><th>System</th><th>Category</th><th>Open</th><th>URL</th><th class="c">Roles</th><th class="c">Users</th><th>Status</th><th></th></tr></thead>
       <tbody>${list.map(s => `<tr>
         <td class="c mut">${esc(s.SORT_ORDER)}</td>
-        <td><div class="nm"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(s.COLOR || '#00A8E1')};margin-right:6px"></span>${esc(s.ICON)} ${esc(s.SYSTEM_NAME)}</div>
+        <td><div class="nm"><span style="display:inline-block;width:10px;height:10px;border-radius: 0;background:${esc(s.COLOR || '#00A8E1')};margin-right:6px"></span>${esc(s.ICON)} ${esc(s.SYSTEM_NAME)}</div>
             <div class="mut">${esc(s.SYSTEM_ID)} | ${esc(s.DESCRIPTION)}</div></td>
         <td>${esc(s.CATEGORY)}</td>
         <td class="mut">${esc(s.OPEN_MODE || 'IFRAME')}</td>
