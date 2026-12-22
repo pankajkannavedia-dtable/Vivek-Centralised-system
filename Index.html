@@ -822,6 +822,14 @@
       document.getElementById('vFrame').src = 'about:blank';
       HUB.current = null;
     }
+    // Child systems (e.g. SCOT Sheet) post {type:'<SYS>_SIGNOUT'} when the user signs out inside the iframe.
+    window.addEventListener('message', e => {
+      const f = document.getElementById('vFrame');
+      if (!f || e.source !== f.contentWindow) return;   // only trust our own viewer iframe
+      const d = e.data;
+      if (d && typeof d.type === 'string' && /_SIGNOUT$/.test(d.type) &&
+          document.getElementById('viewer').classList.contains('open')) closeViewer();
+    });
     function reloadFrame(){
       if (!HUB.current) return;
       document.getElementById('vLoad').classList.remove('hide');
